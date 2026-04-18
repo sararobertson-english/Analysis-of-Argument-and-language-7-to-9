@@ -1,0 +1,567 @@
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1a1a2e;
+  --ink-soft: #3d3d5c;
+  --ink-faint: #7a7a9a;
+  --paper: #f8f7f4;
+  --paper-mid: #eeede8;
+  --paper-dark: #e0dfd8;
+  --accent: #2d6a4f;
+  --accent-light: #d8f3dc;
+  --accent-mid: #74c69d;
+  --warm: #b5451b;
+  --warm-light: #fde8e0;
+  --amber: #e9a800;
+  --amber-light: #fff8e0;
+  --blue: #1d4e89;
+  --blue-light: #dbeafe;
+  --solo-pre: #6c6c8a;
+  --solo-uni: #1d6fa4;
+  --solo-multi: #1e7a4a;
+  --solo-rel: #a05c00;
+  --solo-ext: #7b2d8b;
+  --r: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--paper); color: var(--ink); font-size: 15px; }
+.app { max-width: 900px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+/* Header */
+.header { margin-bottom: 2rem; padding-bottom: 1.25rem; border-bottom: 2px solid var(--ink); }
+.header-top { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.25rem; }
+.header h1 { font-family: 'DM Serif Display', serif; font-size: 26px; color: var(--ink); line-height: 1.2; }
+.header-sub { font-size: 12px; font-weight: 500; color: var(--ink-faint); letter-spacing: 0.08em; text-transform: uppercase; }
+.header p { font-size: 13px; color: var(--ink-soft); line-height: 1.6; margin-top: 0.4rem; }
+.solo-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.85rem; }
+.solo-chip { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; letter-spacing: 0.03em; }
+
+/* Two column layout */
+.layout { display: grid; grid-template-columns: 1fr 320px; gap: 1.5rem; align-items: start; }
+@media(max-width:680px){ .layout { grid-template-columns:1fr; } }
+
+/* Skill categories */
+.category { margin-bottom: 1.25rem; background: white; border-radius: var(--r); border: 1px solid var(--paper-dark); overflow: hidden; }
+.category-header { padding: 0.75rem 1rem; display: flex; align-items: center; gap: 0.6rem; cursor: pointer; user-select: none; }
+.category-header:hover { background: var(--paper); }
+.cat-icon { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+.category-title { font-size: 13px; font-weight: 600; color: var(--ink); flex: 1; }
+.cat-count { font-size: 11px; color: var(--ink-faint); }
+.chevron { font-size: 11px; color: var(--ink-faint); transition: transform 0.2s; }
+.category.open .chevron { transform: rotate(180deg); }
+.skill-list { display: none; padding: 0 0.75rem 0.75rem; }
+.category.open .skill-list { display: block; }
+
+/* Skill items */
+.skill-item { border-radius: 6px; margin-bottom: 4px; overflow: hidden; }
+.skill-btn { width: 100%; text-align: left; background: none; border: none; cursor: pointer; padding: 0; }
+.skill-inner { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.6rem 0.65rem; border-radius: 6px; transition: background 0.12s; }
+.skill-btn:hover .skill-inner { background: var(--paper); }
+.skill-btn.selected .skill-inner { background: var(--accent-light); }
+.skill-check { width: 18px; height: 18px; border: 1.5px solid var(--paper-dark); border-radius: 4px; flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; background: white; }
+.skill-btn.selected .skill-check { background: var(--accent); border-color: var(--accent); }
+.skill-check svg { display: none; }
+.skill-btn.selected .skill-check svg { display: block; }
+.skill-text { flex: 1; }
+.skill-label { font-size: 13px; color: var(--ink); line-height: 1.45; font-weight: 400; }
+.skill-meta { display: flex; gap: 5px; margin-top: 3px; flex-wrap: wrap; }
+.skill-tag { font-size: 10px; font-weight: 600; padding: 1px 7px; border-radius: 999px; letter-spacing: 0.03em; }
+.solo-pre-tag  { background: #ebe9f5; color: var(--solo-pre); }
+.solo-uni-tag  { background: #dbeafe; color: var(--solo-uni); }
+.solo-multi-tag{ background: #d8f3dc; color: var(--solo-multi); }
+.solo-rel-tag  { background: #fff0d0; color: var(--solo-rel); }
+.solo-ext-tag  { background: #f5e0fb; color: var(--solo-ext); }
+.lev7-tag  { background: #f0f0f0; color: #555; }
+.lev8-tag  { background: #e8f4fd; color: #1a6696; }
+.lev9-tag  { background: #e8f5e9; color: #2e7d32; }
+.levmulti-tag { background: #fef9e7; color: #7d5a00; }
+
+/* Results panel */
+.results-panel { position: sticky; top: 1rem; }
+.results-card { background: white; border-radius: var(--r); border: 1px solid var(--paper-dark); padding: 1.1rem; margin-bottom: 1rem; }
+.results-card h3 { font-family: 'DM Serif Display', serif; font-size: 17px; margin-bottom: 0.75rem; color: var(--ink); }
+.level-display { text-align: center; padding: 1rem 0.5rem; margin-bottom: 0.75rem; }
+.level-num { font-family: 'DM Serif Display', serif; font-size: 52px; line-height: 1; color: var(--accent); }
+.level-label { font-size: 13px; color: var(--ink-soft); margin-top: 3px; }
+.level-range { font-size: 11px; color: var(--ink-faint); margin-top: 2px; }
+.progress-bars { margin-bottom: 0.75rem; }
+.prog-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.prog-label { font-size: 11px; color: var(--ink-faint); width: 40px; flex-shrink: 0; }
+.prog-track { flex: 1; height: 7px; background: var(--paper-mid); border-radius: 999px; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+.prog-count { font-size: 11px; color: var(--ink-faint); width: 26px; text-align: right; }
+
+.selected-list { margin-top: 0.5rem; }
+.selected-empty { font-size: 12px; color: var(--ink-faint); font-style: italic; }
+.selected-item { font-size: 12px; color: var(--ink-soft); padding: 4px 0; border-bottom: 1px solid var(--paper-mid); display: flex; align-items: baseline; gap: 5px; line-height: 1.4; }
+.selected-item:last-child { border-bottom: none; }
+.sel-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+
+.narrative-box { background: var(--paper); border-radius: 6px; padding: 0.85rem; font-size: 12.5px; color: var(--ink-soft); line-height: 1.7; }
+.narrative-box strong { color: var(--ink); }
+
+.reset-btn { width: 100%; padding: 0.65rem; border-radius: 6px; border: 1.5px solid var(--paper-dark); background: none; cursor: pointer; font-size: 13px; font-family: 'DM Sans', sans-serif; color: var(--ink-faint); font-weight: 500; transition: all 0.15s; }
+.reset-btn:hover { border-color: var(--warm); color: var(--warm); }
+
+.vc-badge { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: var(--paper-mid); color: var(--ink-faint); letter-spacing: 0.04em; margin-left: 4px; }
+</style>
+
+<div class="app">
+  <div class="header">
+    <div class="header-top">
+      <h1>Analysis of Argument & Language</h1>
+      <span class="header-sub">Victorian Curriculum · Levels 7–9</span>
+    </div>
+    <p>Select the skills and behaviours the student is demonstrating in their work. The tool will calculate the Victorian Curriculum level using SOLO taxonomy as its developmental framework.</p>
+    <div class="solo-legend">
+      <span class="solo-chip" style="background:#ebe9f5;color:#6c6c8a">Prestructural — notices</span>
+      <span class="solo-chip" style="background:#dbeafe;color:#1d6fa4">Unistructural — identifies one thing</span>
+      <span class="solo-chip" style="background:#d8f3dc;color:#1e7a4a">Multistructural — identifies several</span>
+      <span class="solo-chip" style="background:#fff0d0;color:#a05c00">Relational — connects and explains</span>
+      <span class="solo-chip" style="background:#f5e0fb;color:#7b2d8b">Extended Abstract — evaluates and transfers</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="skill-columns" id="skill-columns"></div>
+
+    <div class="results-panel">
+      <div class="results-card">
+        <h3>Curriculum Level</h3>
+        <div class="level-display">
+          <div class="level-num" id="level-num">—</div>
+          <div class="level-label" id="level-label">No skills selected</div>
+          <div class="level-range" id="level-range"></div>
+        </div>
+        <div class="progress-bars" id="progress-bars"></div>
+        <div class="narrative-box" id="narrative-box">
+          Select the skills this student is demonstrating to see a curriculum level and narrative description.
+        </div>
+      </div>
+
+      <div class="results-card">
+        <h3>Selected skills <span id="sel-count" style="font-size:14px;font-family:'DM Sans',sans-serif;font-weight:400;color:var(--ink-faint)"></span></h3>
+        <div class="selected-list" id="selected-list">
+          <div class="selected-empty">No skills selected yet.</div>
+        </div>
+      </div>
+
+      <button class="reset-btn" onclick="resetAll()">↺ Clear all selections</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// SOLO levels
+const SOLO = { PRE:'pre', UNI:'uni', MULTI:'multi', REL:'rel', EXT:'ext' };
+const soloOrder = [SOLO.PRE, SOLO.UNI, SOLO.MULTI, SOLO.REL, SOLO.EXT];
+const soloLabels = {
+  pre:'Prestructural', uni:'Unistructural', multi:'Multistructural',
+  rel:'Relational', ext:'Extended Abstract'
+};
+const soloColors = {
+  pre:'#6c6c8a', uni:'#1d6fa4', multi:'#1e7a4a', rel:'#a05c00', ext:'#7b2d8b'
+};
+const soloBg = {
+  pre:'#ebe9f5', uni:'#dbeafe', multi:'#d8f3dc', rel:'#fff0d0', ext:'#f5e0fb'
+};
+
+// VC level ranges: each skill tagged with which VC levels it contributes to
+// Skills are described as observable student behaviours — what the student CAN do
+// Structured around the 4 key dimensions for Analysing Argument and Language (7–9):
+// 1. Understanding text and context
+// 2. Identifying persuasive techniques and language features  
+// 3. Explaining how language positions the reader
+// 4. Evaluating argument and authorial choices
+
+const categories = [
+  {
+    id: 'text-context',
+    icon: '📄',
+    color: '#1d4e89',
+    title: 'Understanding text and context',
+    desc: 'What the student understands about the situation, audience, purpose and form of the text',
+    skills: [
+      { id:'tc1', solo: SOLO.UNI, levels:[7],
+        label: 'Identifies the topic or issue the text is about',
+        vc: 'VC2E7LY07' },
+      { id:'tc2', solo: SOLO.UNI, levels:[7],
+        label: 'Names the author and identifies the intended audience',
+        vc: 'VC2E7LA02' },
+      { id:'tc3', solo: SOLO.MULTI, levels:[7,8],
+        label: 'Describes the purpose of the text (e.g. to persuade, inform, call to action)',
+        vc: 'VC2E7LA03' },
+      { id:'tc4', solo: SOLO.MULTI, levels:[7,8],
+        label: 'Identifies the form or type of text (e.g. opinion piece, letter, speech, editorial) and notes one feature of that form',
+        vc: 'VC2E8LA03' },
+      { id:'tc5', solo: SOLO.REL, levels:[8,9],
+        label: 'Explains how the context of publication (when, where and why this piece was written) shapes the argument',
+        vc: 'VC2E8LA01' },
+      { id:'tc6', solo: SOLO.REL, levels:[8,9],
+        label: 'Explains how the choice of form and structure reinforces the author\'s purpose',
+        vc: 'VC2E9LA03' },
+      { id:'tc7', solo: SOLO.EXT, levels:[9],
+        label: 'Analyses how the author\'s background, credentials or voice position them as credible or authoritative on this issue',
+        vc: 'VC2E9LA02' },
+    ]
+  },
+  {
+    id: 'technique-id',
+    icon: '🔍',
+    color: '#1e7a4a',
+    title: 'Identifying persuasive techniques and language features',
+    desc: 'What techniques and features the student can spot and name in the text',
+    skills: [
+      { id:'ti1', solo: SOLO.PRE, levels:[7],
+        label: 'Notices that the text is trying to persuade the reader, without naming how',
+        vc: 'VC2E7LY07' },
+      { id:'ti2', solo: SOLO.UNI, levels:[7],
+        label: 'Names one persuasive technique used in the text (e.g. rhetorical question, repetition, emotive language)',
+        vc: 'VC2E7LA02' },
+      { id:'ti3', solo: SOLO.MULTI, levels:[7,8],
+        label: 'Identifies several different persuasive techniques used across the text',
+        vc: 'VC2E7LA02' },
+      { id:'ti4', solo: SOLO.MULTI, levels:[7,8],
+        label: 'Identifies evaluative and substantiative language — words that express a judgement or claim with supporting evidence',
+        vc: 'VC2E7LA02' },
+      { id:'ti5', solo: SOLO.MULTI, levels:[8],
+        label: 'Identifies rhetorical and literary devices (e.g. simile, metaphor, allusion, anecdote, inclusive language)',
+        vc: 'VC2E8LA02' },
+      { id:'ti6', solo: SOLO.MULTI, levels:[8,9],
+        label: 'Identifies how visual elements (images, layout, typography) contribute to the argument alongside the written text',
+        vc: 'VC2E8LA07' },
+      { id:'ti7', solo: SOLO.REL, levels:[9],
+        label: 'Distinguishes between techniques that appeal to emotion, logic and credibility (pathos, logos, ethos), and selects examples of each',
+        vc: 'VC2E9LA02' },
+      { id:'ti8', solo: SOLO.REL, levels:[9],
+        label: 'Identifies how vocabulary choices contribute to mood, tone and the construction of a particular viewpoint',
+        vc: 'VC2E9LA08' },
+    ]
+  },
+  {
+    id: 'reader-positioning',
+    icon: '🧭',
+    color: '#a05c00',
+    title: 'Explaining how language positions the reader',
+    desc: 'How the student explains the relationship between technique and effect on the reader',
+    skills: [
+      { id:'rp1', solo: SOLO.UNI, levels:[7],
+        label: 'States that a technique makes the reader feel something, without explaining how',
+        vc: 'VC2E7LA02' },
+      { id:'rp2', solo: SOLO.MULTI, levels:[7,8],
+        label: 'Explains that a named technique is used to persuade or appeal to the reader, with a text reference',
+        vc: 'VC2E7LA02' },
+      { id:'rp3', solo: SOLO.MULTI, levels:[8],
+        label: 'Explains how a specific language feature creates a particular feeling or response in the reader',
+        vc: 'VC2E8LA02' },
+      { id:'rp4', solo: SOLO.REL, levels:[8,9],
+        label: 'Connects the author\'s word choices to the values or attitudes they assume the reader holds',
+        vc: 'VC2E8LA01' },
+      { id:'rp5', solo: SOLO.REL, levels:[9],
+        label: 'Explains how evaluative and substantiative language expresses the author\'s individual viewpoint and invites readers to share it',
+        vc: 'VC2E9LA02' },
+      { id:'rp6', solo: SOLO.REL, levels:[9],
+        label: 'Analyses how the accumulation of multiple techniques across a text builds a sustained argument',
+        vc: 'VC2E9LA02' },
+      { id:'rp7', solo: SOLO.EXT, levels:[9],
+        label: 'Evaluates whether the techniques used are effective in achieving the author\'s purpose, giving reasoned criteria for this judgement',
+        vc: 'VC2E9LA03' },
+    ]
+  },
+  {
+    id: 'argument-structure',
+    icon: '🏗️',
+    color: '#7b2d8b',
+    title: 'Understanding argument structure',
+    desc: 'How the student reads the shape and logic of the argument across the whole text',
+    skills: [
+      { id:'as1', solo: SOLO.UNI, levels:[7],
+        label: 'Identifies the author\'s main point of view or position on the issue',
+        vc: 'VC2E7LY07' },
+      { id:'as2', solo: SOLO.MULTI, levels:[7,8],
+        label: 'Identifies more than one argument or reason the author uses to support their position',
+        vc: 'VC2E7LY07' },
+      { id:'as3', solo: SOLO.MULTI, levels:[8],
+        label: 'Explains how the text is structured to build from an opening claim through to a conclusion',
+        vc: 'VC2E8LA03' },
+      { id:'as4', solo: SOLO.REL, levels:[8,9],
+        label: 'Explains how individual arguments connect to and reinforce the overall contention of the text',
+        vc: 'VC2E8LY07' },
+      { id:'as5', solo: SOLO.REL, levels:[9],
+        label: 'Analyses how the author anticipates or dismisses counter-arguments to strengthen their own position',
+        vc: 'VC2E9LA02' },
+      { id:'as6', solo: SOLO.EXT, levels:[9],
+        label: 'Evaluates the strength and limitations of the argument, identifying where evidence is selective, assumptions are unstated, or claims are overstated',
+        vc: 'VC2E9LY07' },
+    ]
+  },
+  {
+    id: 'written-response',
+    icon: '✍️',
+    color: '#b5451b',
+    title: 'Written analysis response',
+    desc: 'How the student constructs their own written analysis of argument and language',
+    skills: [
+      { id:'wr1', solo: SOLO.UNI, levels:[7],
+        label: 'Writes about the text using some relevant vocabulary (e.g. "persuade", "author", "argument")',
+        vc: 'VC2E7LA08' },
+      { id:'wr2', solo: SOLO.MULTI, levels:[7,8],
+        label: 'Uses metalanguage to name and describe techniques (e.g. "The author uses a rhetorical question to...")',
+        vc: 'VC2E7LA08' },
+      { id:'wr3', solo: SOLO.MULTI, levels:[7,8],
+        label: 'Embeds relevant textual evidence (quotations or references) to support claims',
+        vc: 'VC2E7LY07' },
+      { id:'wr4', solo: SOLO.MULTI, levels:[8],
+        label: 'Uses academic vocabulary, including evaluative and substantiative language, to express analytical judgements',
+        vc: 'VC2E8LA08' },
+      { id:'wr5', solo: SOLO.REL, levels:[8,9],
+        label: 'Structures their analysis with a clear line of argument — not just a list of techniques, but an explanation of how they work together',
+        vc: 'VC2E8LY07' },
+      { id:'wr6', solo: SOLO.REL, levels:[9],
+        label: 'Uses vocabulary of mood and style to discuss how language constructs particular ways of seeing the issue',
+        vc: 'VC2E9LA08' },
+      { id:'wr7', solo: SOLO.EXT, levels:[9],
+        label: 'Writes an analytical response that evaluates the effectiveness of the argument as a whole, sustaining a consistent analytical perspective throughout',
+        vc: 'VC2E9LY07' },
+    ]
+  },
+  {
+    id: 'critical-reading',
+    icon: '🔬',
+    color: '#1d4e89',
+    title: 'Critical and inferential reading',
+    desc: 'How deeply the student reads beneath the surface of the text',
+    skills: [
+      { id:'cr1', solo: SOLO.MULTI, levels:[7,8],
+        label: 'Summarises the main ideas and opinions expressed in the text accurately',
+        vc: 'VC2E7LY07' },
+      { id:'cr2', solo: SOLO.MULTI, levels:[7,8],
+        label: 'Identifies explicit values or beliefs expressed by the author',
+        vc: 'VC2E8LA01' },
+      { id:'cr3', solo: SOLO.REL, levels:[8,9],
+        label: 'Infers unstated assumptions or implicit values in the author\'s argument',
+        vc: 'VC2E8LY07' },
+      { id:'cr4', solo: SOLO.REL, levels:[8,9],
+        label: 'Compares how different texts on the same issue construct different positions, identifying similarities and differences in their use of language',
+        vc: 'VC2E9LY07' },
+      { id:'cr5', solo: SOLO.EXT, levels:[9],
+        label: 'Analyses how the language used to evaluate and substantiate a position implicitly reveals the author\'s values and worldview',
+        vc: 'VC2E9LA02' },
+    ]
+  }
+];
+
+// Flatten all skills
+const allSkills = categories.flatMap(c => c.skills.map(s => ({...s, catId: c.id, catTitle: c.title, catColor: c.color})));
+const selected = new Set();
+
+// VC Level calculation
+// Logic:
+// Collect all selected skills, find their level tags
+// Weight by SOLO level: ext=5, rel=4, multi=3, uni=2, pre=1
+// Dominant level determined by weighted scores per VC level,
+// with a "ceiling" check — can't be called L9 without demonstrating REL+ skills tagged to L9
+
+function calcLevel() {
+  if (selected.size === 0) return null;
+
+  const selSkills = allSkills.filter(s => selected.has(s.id));
+
+  // Count selected skills per VC level
+  const levelCounts = {7:0, 8:0, 9:0};
+  const levelWeights = {7:0, 8:0, 9:0};
+  const soloWeights  = {pre:1, uni:2, multi:3, rel:4, ext:5};
+
+  selSkills.forEach(s => {
+    s.levels.forEach(l => {
+      levelCounts[l]++;
+      levelWeights[l] += soloWeights[s.solo];
+    });
+  });
+
+  // Max SOLO level demonstrated
+  const soloVals = selSkills.map(s => soloOrder.indexOf(s.solo));
+  const maxSoloIdx = Math.max(...soloVals);
+  const maxSolo = soloOrder[maxSoloIdx];
+
+  // Determine VC level:
+  // L9: must have rel or ext skills tagged to L9, AND total weight at L9 > threshold
+  // L8: rel skills present, reasonable weight at L8
+  // L7: otherwise
+
+  const hasL9Rel = selSkills.some(s => s.levels.includes(9) && (s.solo === SOLO.REL || s.solo === SOLO.EXT));
+  const hasL8Rel = selSkills.some(s => s.levels.includes(8) && (s.solo === SOLO.REL || s.solo === SOLO.EXT || s.solo === SOLO.MULTI));
+  const l9Skills  = selSkills.filter(s => s.levels.includes(9));
+  const l8Skills  = selSkills.filter(s => s.levels.includes(8));
+
+  let level, confidence, narrative;
+
+  if (hasL9Rel && l9Skills.length >= 2) {
+    level = 9;
+    if (selSkills.some(s => s.solo === SOLO.EXT)) {
+      confidence = 'Achieving';
+      narrative = `This student is working at <strong>Level 9</strong>. They demonstrate extended abstract thinking — they can evaluate the effectiveness of argument and language choices, not just explain them. They show awareness of how language implicitly constructs values and worldview, and can sustain an analytical perspective across a response. At this level, the student is approaching the demands of senior English.`;
+    } else {
+      confidence = 'Approaching';
+      narrative = `This student is working at <strong>Level 9</strong>. They demonstrate relational thinking across argument analysis — connecting techniques to reader positioning, explaining how arguments are constructed, and beginning to read beneath the surface of a text. Consolidating extended abstract moves (evaluation, transfer, critical judgement) will strengthen their performance at this level.`;
+    }
+  } else if (hasL8Rel && l8Skills.length >= 2) {
+    level = 8;
+    if (hasL9Rel) {
+      confidence = 'Approaching Level 9';
+      narrative = `This student is working at <strong>Level 8, approaching Level 9</strong>. They demonstrate relational thinking — connecting techniques to effects, explaining how language choices position the reader, and beginning to analyse argument structure. They are starting to engage with Level 9 skills around vocabulary and style. Developing more consistent extended analysis and critical reading will move them into Level 9 territory.`;
+    } else {
+      confidence = 'Achieving';
+      narrative = `This student is working at <strong>Level 8</strong>. They can identify and explain how a range of persuasive techniques work in a text, and they connect language choices to reader positioning. Their written analysis uses metalanguage and academic vocabulary. Developing relational thinking — where they connect multiple techniques to a sustained line of argument — is the next step.`;
+    }
+  } else {
+    level = 7;
+    if (hasL8Rel || l8Skills.length >= 2) {
+      confidence = 'Approaching Level 8';
+      narrative = `This student is working at <strong>Level 7, approaching Level 8</strong>. They can identify a range of techniques and describe what they do for the reader. They are beginning to engage with Level 8 skills. Developing the ability to explain the connection between technique and effect — moving from listing to explaining — will consolidate Level 8 performance.`;
+    } else {
+      confidence = 'Achieving';
+      narrative = `This student is working at <strong>Level 7</strong>. They can identify the purpose and audience of a persuasive text, name techniques, and describe their effect at a surface level. Building multistructural thinking — identifying several techniques and explaining their combined effect — is the developmental next step.`;
+    }
+  }
+
+  return { level, confidence, narrative, levelCounts, levelWeights, maxSolo, selSkills };
+}
+
+function soloTagClass(solo) {
+  return `solo-${solo}-tag`;
+}
+
+function renderApp() {
+  const col = document.getElementById('skill-columns');
+  col.innerHTML = '';
+  categories.forEach(cat => {
+    const div = document.createElement('div');
+    div.className = 'category open';
+    div.id = 'cat-' + cat.id;
+
+    const selInCat = cat.skills.filter(s => selected.has(s.id)).length;
+
+    div.innerHTML = `
+      <div class="category-header" onclick="toggleCat('${cat.id}')">
+        <div class="cat-icon" style="background:${cat.color}18;color:${cat.color}">${cat.icon}</div>
+        <div class="category-title">${cat.title}</div>
+        <div class="cat-count">${selInCat > 0 ? selInCat + ' selected · ' : ''}${cat.skills.length} skills</div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="skill-list">
+        ${cat.skills.map(s => {
+          const isSel = selected.has(s.id);
+          const levelTags = s.levels.map(l => `<span class="skill-tag lev${l}-tag">L${l}</span>`).join('');
+          return `
+            <div class="skill-item">
+              <button class="skill-btn${isSel?' selected':''}" onclick="toggleSkill('${s.id}')" aria-pressed="${isSel}">
+                <div class="skill-inner">
+                  <div class="skill-check">
+                    <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+                      <path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </div>
+                  <div class="skill-text">
+                    <div class="skill-label">${s.label}</div>
+                    <div class="skill-meta">
+                      <span class="skill-tag ${soloTagClass(s.solo)}">${soloLabels[s.solo]}</span>
+                      ${levelTags}
+                      <span class="vc-badge">${s.vc}</span>
+                    </div>
+                  </div>
+                </div>
+              </button>
+            </div>`;
+        }).join('')}
+      </div>`;
+    col.appendChild(div);
+  });
+
+  updateResults();
+}
+
+function toggleCat(id) {
+  const el = document.getElementById('cat-' + id);
+  el.classList.toggle('open');
+}
+
+function toggleSkill(id) {
+  if (selected.has(id)) selected.delete(id);
+  else selected.add(id);
+  renderApp();
+}
+
+function resetAll() {
+  selected.clear();
+  renderApp();
+}
+
+function updateResults() {
+  const result = calcLevel();
+
+  // Level display
+  const lvlNum = document.getElementById('level-num');
+  const lvlLabel = document.getElementById('level-label');
+  const lvlRange = document.getElementById('level-range');
+  const narrative = document.getElementById('narrative-box');
+  const bars = document.getElementById('progress-bars');
+
+  if (!result) {
+    lvlNum.textContent = '—';
+    lvlLabel.textContent = 'No skills selected';
+    lvlRange.textContent = '';
+    narrative.innerHTML = 'Select the skills this student is demonstrating to see a curriculum level and narrative description.';
+    bars.innerHTML = '';
+    lvlNum.style.color = 'var(--ink-faint)';
+  } else {
+    lvlNum.textContent = result.level;
+    lvlNum.style.color = result.level === 9 ? 'var(--accent)' : result.level === 8 ? 'var(--blue)' : 'var(--warm)';
+    lvlLabel.textContent = result.confidence;
+    lvlRange.textContent = 'Victorian Curriculum Level ' + result.level;
+    narrative.innerHTML = result.narrative;
+
+    // Progress bars per level
+    const maxW = {7: 12, 8: 16, 9: 12}; // approximate max selectable per level
+    bars.innerHTML = [7,8,9].map(l => {
+      const count = result.levelCounts[l];
+      const pct = Math.min(100, Math.round(count / (l===8?8:6) * 100));
+      const colors = {7:'#b5451b', 8:'#1d4e89', 9:'#1e7a4a'};
+      return `<div class="prog-row">
+        <div class="prog-label" style="color:${colors[l]}">L${l}</div>
+        <div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${colors[l]}"></div></div>
+        <div class="prog-count">${count}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // Selected list
+  const selList = document.getElementById('selected-list');
+  const selCount = document.getElementById('sel-count');
+  selCount.textContent = selected.size > 0 ? '(' + selected.size + ')' : '';
+
+  if (selected.size === 0) {
+    selList.innerHTML = '<div class="selected-empty">No skills selected yet.</div>';
+  } else {
+    const selSkills = allSkills.filter(s => selected.has(s.id));
+    selList.innerHTML = selSkills.map(s =>
+      `<div class="selected-item">
+        <div class="sel-dot" style="background:${soloColors[s.solo]}"></div>
+        <span>${s.label}</span>
+      </div>`
+    ).join('');
+  }
+
+  // Update cat headers
+  categories.forEach(cat => {
+    const el = document.getElementById('cat-' + cat.id);
+    if (!el) return;
+    const selInCat = cat.skills.filter(s => selected.has(s.id)).length;
+    const countEl = el.querySelector('.cat-count');
+    if (countEl) countEl.textContent = `${selInCat > 0 ? selInCat + ' selected · ' : ''}${cat.skills.length} skills`;
+  });
+}
+
+renderApp();
+</script>
